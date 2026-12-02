@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#ffe1ea">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수현이 결혼함</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 킹받는데 귀여운 — 친구끼리 놀리는 말투, 스티커 같은 굵은 선
+   IDEA: 종이 인형 옷입히기 + 미니 예식장 맵
+   PICTURE: 하객이 직접 걸어다니고 앉는 예식장 장면, 그 자체가 메인
+   COLOUR and TYPE: 벚꽃 핑크 바탕, 먹선 검정, 핫핑크 포인트 / Jua + Gowun Dodum
+   LAYOUT: 상단 제목, 탭 3개(예식장·옷입히기·방명록), 모바일은 세로로 쌓기 */
+:root{color-scheme:only light;--bg:#ffe1ea;--ink:#1f1a1c;--card:#fffafc;--line:#1f1a1c;--pink:#ff4f8b;--pinkSoft:#ffc2d6;--mint:#c8f1e1;--muted:#6e5a62}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua,button,.tab{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1120px;margin:0 auto}
+header.band{padding-bottom:10px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0;text-wrap:balance}
+h1 .hrt{color:var(--pink)}
+.sub{margin:8px 0 0;color:var(--muted);font-size:15px}
+.info{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.chip{border:2px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2.5px solid var(--line)}
+nav .wrap{display:flex;gap:6px;padding:8px max(4vw,14px);overflow-x:auto}
+.tab{flex:none;text-decoration:none;color:var(--ink);font-size:18px;padding:8px 16px;border-radius:14px 14px 0 0;border:2.5px solid transparent;border-bottom:0}
+.tab[aria-current=page]{background:var(--card);border-color:var(--line)}
+section{display:none}section.on{display:block}
+button,.btn{font-size:17px;min-height:44px;padding:8px 16px;border:2.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--line);cursor:pointer;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+button.pri{background:var(--pink);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,textarea{font:16px "Gowun Dodum",sans-serif;padding:10px 12px;border:2.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+.hall{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.stage{position:relative;border:3px solid var(--line);border-radius:22px;overflow:hidden;background:#fff3f6;box-shadow:5px 5px 0 var(--line)}
+.stage svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+.gate{position:absolute;inset:auto 0 0 0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(transparent,rgba(255,225,234,.95) 40%)}
+.gate p{margin:0;color:#1f1a1c;font-size:15px;text-align:center}
+.hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.heart{position:absolute;bottom:6%;font-size:26px;color:var(--pink);animation:up 2.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-420px) rotate(25deg);opacity:0}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 8px;font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 140px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.who{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.who li{display:flex;align-items:center;gap:8px;font-size:15px}
+.who svg{width:30px;height:40px;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}.dot.live{background:#22c55e}
+.who small{color:var(--muted);margin-left:auto;white-space:nowrap}
+/* svg scene */
+.wall{fill:#ffd0de}.floor{fill:#fff3f6}.aisle{fill:#fff;stroke:#f5b5c9;stroke-width:2}
+.chair rect{fill:#fff;stroke:#1f1a1c;stroke-width:2.2}.chair{cursor:pointer}.chair:hover rect{fill:#ffe08a}
+.gst{transition:transform 1.1s cubic-bezier(.4,.1,.3,1)}
+.gst .nm,.cp .nm{font:12px Jua,sans-serif;text-anchor:middle;fill:#1f1a1c;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.gst.mine .nm{fill:#ff2f75}
+.gst.live .nm{font-size:13px}
+.bub rect{fill:#fff;stroke:#1f1a1c;stroke-width:1.8}.bub text{font:12px "Gowun Dodum",sans-serif;text-anchor:middle;fill:#1f1a1c}
+.cp{cursor:pointer}
+.wob{animation:wob 1.1s ease-in-out}
+@keyframes wob{25%{transform:rotate(-5deg)}50%{transform:rotate(4deg)}75%{transform:rotate(-3deg)}}
+/* editor */
+.who-tabs{display:flex;border-bottom:2.5px solid var(--line);margin-bottom:14px}
+.who-tabs button{flex:1;box-shadow:none;border:0;border-radius:0;background:none;font-size:19px;color:var(--muted);border-bottom:4px solid transparent;margin-bottom:-2.5px}
+.who-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.ed{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+.pv{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:10px;position:relative;box-shadow:5px 5px 0 var(--line)}
+.pv svg{display:block;width:100%;height:auto;max-height:420px;background:radial-gradient(circle at 50% 45%,#fff 0 55%,#ffe8ef 56%);border-radius:14px}
+.pv .cap{text-align:center;font-family:Jua;font-size:19px;margin-top:6px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+.cats button{flex:none;border-radius:999px;font-size:16px;box-shadow:none;min-height:40px;padding:6px 16px}
+.cats button.on{background:var(--ink);color:var(--bg)}
+.lbl{font-family:Jua;font-size:17px;margin:6px 0 8px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sw button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;box-shadow:none;border:2.5px solid var(--line)}
+.sw button.on{outline:3px solid var(--ink);outline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;box-shadow:none;border-radius:14px;font-size:14px;background:#fff;color:#1f1a1c}
+.tile svg{width:100%;height:78px}
+.tile.on{background:#ffe08a;box-shadow:3px 3px 0 var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.last{color:var(--muted);font-size:14px}
+/* guestbook */
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.note{background:#fffbe3;color:#1f1a1c;border:2.5px solid #1f1a1c;border-radius:6px 18px 18px 18px;padding:12px;display:flex;gap:10px;box-shadow:3px 3px 0 #1f1a1c}
+.note:nth-child(3n+2){background:#e3f6ff;transform:rotate(.6deg)}.note:nth-child(3n){background:#ffe6ef;transform:rotate(-.6deg)}
+.note svg{width:44px;height:60px;flex:none}
+.note b{font-family:Jua;font-weight:400;font-size:16px}
+.note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.note small{color:#7a6870;font-size:13px}
+.note .x{margin-left:auto;align-self:flex-start;min-height:32px;padding:2px 10px;font-size:13px;box-shadow:none;background:#fff;color:#1f1a1c;border-color:#1f1a1c}
+.empty{color:var(--muted);text-align:center;padding:28px;border:2.5px dashed var(--line);border-radius:18px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;background:#1f1a1c;color:#fff;padding:10px 18px;border-radius:999px;font-family:Jua;font-size:16px;transition:.25s;z-index:20;pointer-events:none;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.ownerform{display:none;margin-top:10px;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ownerform.on{display:grid}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 14px 40px}
+@media(max-width:820px){.hall,.ed,.book{grid-template-columns:minmax(0,1fr)}.pv svg{max-height:300px}}
+@media(prefers-reduced-motion:reduce){.gst{transition:none}.wob,.heart{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1><span id="tGroom">신랑</span> <span class="hrt">♥</span> <span id="tBride">수현</span>, 결혼함. 진짜임.</h1>
+  <p class="sub">옷은 너네가 입혀라. 대신 이상하게 입히면 신부가 평생 기억함 🙂</p>
+  <div class="info"><span class="chip" id="cWhen">날짜는 곧 공개</span><span class="chip" id="cWhere">장소도 곧 공개</span><button id="ownerBtn" hidden style="min-height:34px;padding:2px 12px;font-size:14px">정보 수정</button></div>
+  <form class="ownerform" id="ownerForm">
+    <input id="fBride" maxlength="12" placeholder="신부 이름">
+    <input id="fGroom" maxlength="12" placeholder="신랑 이름">
+    <input id="fWhen" maxlength="30" placeholder="예: 2027.5.15 (토) 낮 12시">
+    <input id="fWhere" maxlength="30" placeholder="예: OO웨딩홀 3층">
+    <button class="pri" type="submit">저장</button>
+  </form>
+</div></header>
+<nav><div class="wrap">
+  <a class="tab" href="#hall" data-t="hall">예식장</a>
+  <a class="tab" href="#dress" data-t="dress">옷 입히기</a>
+  <a class="tab" href="#book" data-t="book">방명록</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+<section id="hall">
+  <div class="hall">
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 400 600" aria-label="예식장"></svg>
+      <div class="hearts" id="hearts"></div>
+      <div class="gate" id="gate"><p>하객 캐릭터를 만들어야 입장 가능. 맨몸 입장 금지.</p><button class="pri" id="gateBtn">내 캐릭터 만들고 입장하기</button></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <h3>하객 행동 요령</h3>
+        <p class="hint" style="margin:0">빈 의자 누르면 앉고, 바닥 누르면 걸어감. 신랑신부 옷은 신부가 지정한 사람만 바꿀 수 있음. 앞으로 나가는 건 안 됨 (선 넘지 마셈).</p>
+        <div class="row" style="margin-top:12px">
+          <input id="say" maxlength="30" placeholder="한마디 (예: 신부 미쳤다)">
+          <button id="sayBtn">말하기</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="cheerBtn" class="pri">박수 짝짝 ♥</button>
+          <button id="standBtn" hidden>일어나기</button>
+          <button id="myEdit">내 캐릭터 수정</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>하객 명단 <span id="cnt" class="last"></span></h3>
+        <ul class="who" id="who"></ul>
+      </div>
+      <p class="hint" id="mode"></p>
+    </div>
+  </div>
+</section>
+
+<section id="dress">
+  <p class="hint" id="edNote" hidden style="margin:0 0 10px">신랑신부 옷은 신부가 지정한 사람만 바꿀 수 있음. 여기선 내 하객 캐릭터만 꾸미셈.</p>
+  <div class="who-tabs" role="tablist">
+    <button data-who="bride" class="on">신부</button>
+    <button data-who="groom">신랑</button>
+    <button data-who="me">나 (하객)</button>
+  </div>
+  <div class="ed">
+    <div class="pv"><svg id="pv" viewBox="0 0 120 180"></svg><div class="cap" id="pvCap"></div></div>
+    <div>
+      <div class="cats" id="cats"></div>
+      <div id="optBody"></div>
+      <div id="nickRow" class="row" style="margin-top:14px" hidden>
+        <input id="nick" maxlength="12" placeholder="닉네임 (필수, 예: 신부 고딩친구)">
+      </div>
+      <div class="acts">
+        <button class="pri" id="saveBtn">저장</button>
+        <button id="randBtn">랜덤 (킹받게)</button>
+        <button id="resetBtn">되돌리기</button>
+        <span class="last" id="lastBy"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="book">
+  <div class="book">
+    <div class="card">
+      <h3>축하 한마디 남기기</h3>
+      <textarea id="msg" rows="5" maxlength="300" placeholder="축하해 수현아. 축의금은 마음으로 보낼게."></textarea>
+      <div class="row" style="margin-top:10px"><button class="pri" id="postBtn">남기기</button><span class="last">한 사람당 한 장. 다시 쓰면 고쳐짐.</span></div>
+    </div>
+    <div id="notes" class="notes"></div>
+  </div>
+</section>
+</div></main>
+<footer>신부가 직접 만든 거 아님. 근데 신부 거임.<br>
+<button id="adminBtn" style="min-height:34px;padding:2px 12px;font-size:13px;margin-top:10px;box-shadow:none">관리자</button>
+<form id="adminForm" class="row" style="display:none;justify-content:center;margin-top:10px"><input id="adminCode" type="password" placeholder="관리자 코드" style="max-width:200px"><button type="submit">확인</button></form></footer>
+<div id="toast"></div>
+
+<script type="module">
+/* ====== 여기에 Firebase 설정값을 붙여넣으세요 (프로젝트 설정 > 내 앱 > firebaseConfig) ====== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCKSJiwzw6xm1wagsQwcXJJ8wIotDD8ZIY",
+  authDomain:"suhyoun-wedding-46149.firebaseapp.com",
+  projectId:"suhyoun-wedding-46149",
+  storageBucket:"suhyoun-wedding-46149.firebasestorage.app",
+  messagingSenderId:"18762866817",
+  appId:"1:18762866817:web:d8d4d95b32761352426d80"
+};
+/* ================================================================================ */
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,collection,setDoc,deleteDoc,getDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const K='#222';
+const SKINS=['#FFE6D8','#F6CDB0','#E0A982','#A86F4C'];
+const HCS=['#2b211c','#6b4f2c','#5a1f22','#e6c77a','#a7957f','#d39b4a','#f2a0c8'];
+const OCS=['#ffffff','#fff4dc','#2b2b33','#2f3b6b','#ff9ec4','#9fe3c6','#9ccbe8','#c9b3f0','#e5484d','#ffd84a'];
+const HAIRS=[['long','긴 웨이브'],['bob','단발'],['bun','올림머리'],['pony','포니테일'],['short','짧은 머리'],['side','2대8 가르마'],['perm','뽀글 파마'],['bald','민머리']];
+const FACES=[['smile','방긋'],['king','킹받음'],['cry','감동 눈물'],['wink','윙크'],['shock','깜놀']];
+const OUTFITS=[['mermaid','머메이드'],['ball','벨 드레스'],['mini','미니 드레스'],['hanbok','한복'],['tux','턱시도'],['suit','정장'],['pajama','잠옷'],['tank','나시+반바지']];
+const SHOES=[['heel','구두'],['sneaker','운동화'],['slipper','삼선 슬리퍼'],['bare','맨발']];
+const ACCS=[['veil','면사포'],['tiara','티아라'],['crown','왕관'],['flower','화관'],['tophat','실크햇'],['sunglasses','선글라스'],['glasses','안경'],['mustache','콧수염'],['bowtie','나비넥타이'],['bouquet','부케'],['envelope','축의금 봉투'],['balloon','하트 풍선']];
+const DEF={
+  bride:{skin:SKINS[0],hair:'long',hc:HCS[0],face:'smile',outfit:'mermaid',oc:'#ffffff',shoes:'heel',acc:['veil','bouquet']},
+  groom:{skin:SKINS[0],hair:'short',hc:HCS[0],face:'king',outfit:'tux',oc:'#2b2b33',shoes:'heel',acc:['bowtie']},
+  me:{skin:SKINS[1],hair:'bob',hc:HCS[1],face:'smile',outfit:'suit',oc:'#9ccbe8',shoes:'sneaker',acc:['envelope']}
+};
+const HEX=/^#[0-9a-fA-F]{6}$/;
+const keys=l=>l.map(x=>x[0]);
+function clean(c,d){c=c&&typeof c==='object'?c:{};const pk=(v,l,f)=>keys(l).includes(v)?v:f;
+  return{skin:HEX.test(c.skin)?c.skin:d.skin,hair:pk(c.hair,HAIRS,d.hair),hc:HEX.test(c.hc)?c.hc:d.hc,face:pk(c.face,FACES,d.face),outfit:pk(c.outfit,OUTFITS,d.outfit),oc:HEX.test(c.oc)?c.oc:d.oc,shoes:pk(c.shoes,SHOES,d.shoes),acc:Array.isArray(c.acc)?[...new Set(c.acc.filter(a=>keys(ACCS).includes(a)))]:d.acc.slice()}}
+const copy=c=>({...c,acc:c.acc.slice()});
+function shade(h,a){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*(1+a))));return'#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+
+/* ---------- character drawing ---------- */
+const P=(d,f,w=2.5)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const L=(d,w=2.2,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const C=(x,y,r,f,w=2.3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="${w}"/>`;
+const D=(x,y,r=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/>`;
+const limb=(d,c,w=8)=>L(d,w+4.6)+L(d,w,c);
+function shoe(x,y,t,s,d){const col={bare:s,heel:'#2b2b33',sneaker:'#ffffff',slipper:'#3a63d8'}[t]||s;
+  let r=`<ellipse cx="${x+d*1.5}" cy="${y}" rx="7.5" ry="4.3" fill="${col}" stroke="${K}" stroke-width="2.3"/>`;
+  if(t==='slipper')r+=L(`M${x-3} ${y-3.5}l1 6M${x} ${y-4}l1 6.5M${x+3} ${y-3.5}l1 6`,1.3,'#fff');
+  if(t==='heel')r+=L(`M${x-d*4} ${y+3}v4`,2.2);
+  if(t==='sneaker')r+=L(`M${x-3} ${y-1}h6`,1.3,'#e5484d');
+  return r}
+const bodice=o=>P('M48 67 Q60 71 72 67 L71 99 L49 99 Z',o)+L('M51 67 L52 59M69 67 L68 59',1.8);
+function outfit(of,o,dk){
+  switch(of){
+  case'tank':return P('M46 97 L74 97 L77 126 L62 126 L60 112 L58 126 L43 126 Z',dk)+P('M48 66 L72 66 L72 100 L48 100 Z',o)+L('M51 66 L52 58M69 66 L68 58',1.8);
+  case'suit':case'tux':return P('M45 100 L75 100 L73 163 L62 163 L60 118 L58 163 L47 163 Z',of==='tux'?'#2b2b33':dk)+P('M46 66 L74 66 L74 104 L46 104 Z','#fff')+(of==='suit'?P('M58 68 L62 68 L63.5 88 L60 92 L56.5 88 Z','#e5484d',2):'')+P('M44 66 L55 66 L60 88 L60 113 L42 113 Z',o)+P('M76 66 L65 66 L60 88 L60 113 L78 113 Z',o)+D(60,97,1.6)+D(60,105,1.6);
+  case'pajama':return P('M45 104 L75 104 L74 163 L62 163 L60 120 L58 163 L46 163 Z',o)+P('M44 66 L76 66 L77 110 L43 110 Z',o)+L('M52 66 L60 75 L68 66')+[[51,84],[67,92],[55,100],[69,78],[52,130],[68,140],[50,150],[67,124]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#fff" opacity=".85"/>`).join('');
+  case'mini':return P('M48 96 L72 96 L84 128 L36 128 Z',o)+bodice(o);
+  case'mermaid':return P('M49 97 L71 97 Q75 128 70 142 Q84 158 93 171 L27 171 Q36 158 50 142 Q45 128 49 97 Z',o)+L('M50 142 Q60 146 70 142',1.6)+bodice(o);
+  case'ball':return P('M49 95 L71 95 Q100 140 100 171 L20 171 Q20 140 49 95 Z',o)+L('M24 152 Q34 158 44 152 Q54 158 64 152 Q74 158 84 152 Q92 157 98 152',1.6)+bodice(o);
+  case'hanbok':return P('M47 80 L73 80 Q92 130 92 171 L28 171 Q28 130 47 80 Z',o)+P('M44 66 L76 66 L77 86 L43 86 Z','#fff4dc')+L('M52 66 L60 77 L68 66')+P('M60 78 L55 99 L60 96 L65 99 Z','#e5484d',2);
+  }return''}
+function face(f){
+  let r=`<ellipse cx="49" cy="48" rx="4" ry="2.4" fill="#ff9eb5" opacity=".6"/><ellipse cx="71" cy="48" rx="4" ry="2.4" fill="#ff9eb5" opacity=".6"/>`+L('M59.6 44.5 Q60.4 46.5 61.2 45.6',1.6);
+  if(f==='smile')r+=D(53.5,42)+D(66.5,42)+L('M55 50 Q60 55 65 50');
+  if(f==='king')r+=L('M49.5 41 L57 41')+L('M63 41 L70.5 41')+D(53.5,42.8,1.5)+D(66.8,42.8,1.5)+L('M64 35 Q67.5 31.5 71 34.5')+L('M49 36 L56 36.3')+L('M55 52 Q61 53.5 66 48.5');
+  if(f==='cry'){const t=x=>`<path d="M${x} 45 Q${x-2.2} 51 ${x} 55 Q${x+2.2} 51 ${x} 45Z" fill="#7cc4ff" stroke="${K}" stroke-width="1.2"/>`;r+=L('M50 42 Q53.5 45 57 42')+L('M63 42 Q66.5 45 70 42')+t(51.5)+t(68.5)+L('M55 53 Q60 49 65 53')}
+  if(f==='wink')r+=D(53.5,42)+L('M63.5 43 L66.5 40 L69.5 43')+P('M55 49 Q60 57.5 65 49 Z','#ff6b81',2);
+  if(f==='shock')r+=C(53.5,42,2.8,'#fff',1.8)+D(53.5,42,1.2)+C(66.5,42,2.8,'#fff',1.8)+D(66.5,42,1.2)+`<ellipse cx="60" cy="52" rx="2.6" ry="3.4" fill="#ff6b81" stroke="${K}" stroke-width="2"/>`+L('M48 34 L55 32M65 32 L72 34');
+  return r}
+const CAP='M41 42 Q39 18 60 18 Q81 18 79 42 Q74 30 66 28 Q60 34 52 30 Q46 32 41 42 Z';
+function hairFront(t,h){
+  switch(t){
+  case'long':case'bun':return P(CAP,h);
+  case'pony':return P(CAP,h)+C(75,27,2.6,'#ff6b9a',1.5);
+  case'bob':return P('M39 46 Q36 15 60 16 Q84 15 81 46 L81 60 Q77 63 74 59 L74 34 Q62 29 48 34 L46 59 Q43 63 39 60 Z',h);
+  case'short':return P('M41 40 Q38 16 60 18 Q82 16 79 40 L76 30 L70 34 L66 26 L60 32 L54 26 L50 34 L44 30 Z',h);
+  case'side':return P('M41 42 Q38 16 62 17 Q83 18 79.5 42 Q72 27 56 28 Q47 31 41 42 Z',h)+L('M56 18 Q55 23 56 28',1.4);
+  case'perm':return[[42,40],[43,30],[49,22],[57,18],[65,18],[72,22],[77,30],[78,40],[60,25]].map(([x,y])=>C(x,y,6.5,h)).join('');
+  case'bald':return L('M49 27 Q54 22.5 59 23.5',2.6,'#fff');
+  }return''}
+function accFront(A){
+  let r='';
+  if(A.has('flower'))r+=[[43,30,'#ff9ec4'],[49,23,'#ffd84a'],[56,19,'#fff'],[64,19,'#ff9ec4'],[71,23,'#fff'],[77,30,'#ffd84a']].map(([x,y,c])=>C(x,y,4.2,c,1.8)+D(x,y,1)).join('');
+  if(A.has('tiara'))r+=P('M48 22 L52 13 L56 19 L60 9 L64 19 L68 13 L72 22 Q60 18 48 22 Z','#ffd84a',2)+C(60,14,1.8,'#ff4f8b',1);
+  if(A.has('crown'))r+=P('M45 23 L45 7 L52.5 15 L60 4 L67.5 15 L75 7 L75 23 Z','#ffd84a',2.2)+C(60,17,2.2,'#e5484d',1.2);
+  if(A.has('tophat'))r+=P('M48 21 V-2 H72 V21 Z','#2b2b33')+`<rect x="48" y="14" width="24" height="5" fill="#e5484d"/>`+P('M38 21 H82 V25 H38 Z','#2b2b33');
+  if(A.has('glasses'))r+=`<g fill="none" stroke="${K}" stroke-width="1.8"><circle cx="53.5" cy="42" r="5.2"/><circle cx="66.5" cy="42" r="5.2"/><path d="M58.7 41.5h2.6"/></g>`;
+  if(A.has('sunglasses'))r+=P('M46.5 38 H59 V43 Q59 47.5 52.75 47.5 Q46.5 47.5 46.5 43 Z',K,1.5)+P('M61 38 H73.5 V43 Q73.5 47.5 67.25 47.5 Q61 47.5 61 43 Z',K,1.5)+L('M59 39.5 H61')+L('M49 40 L52 39.5',1.2,'#fff');
+  if(A.has('mustache'))r+=P('M51.5 49.5 Q55.5 45 60 48.3 Q64.5 45 68.5 49.5 Q64.5 51.5 60 49.6 Q55.5 51.5 51.5 49.5 Z',K,1.2);
+  if(A.has('bowtie'))r+=P('M51 63 L60 67 L51 71 Z',A.has('tophat')?'#e5484d':'#1f1f26',2)+P('M69 63 L60 67 L69 71 Z',A.has('tophat')?'#e5484d':'#1f1f26',2)+C(60,67,2.2,'#444',1.5);
+  if(A.has('bouquet'))r+=L('M83 107 L86 118M83 107 L81 119M83 107 L84 120',1.6,'#3c8a4a')+P('M76 102 Q74 96 79 97 Z','#6cc27a',1.5)+C(79,101,5,'#ff9ec4',1.8)+C(88,100,5,'#fff',1.8)+C(83.5,93.5,5,'#ffd84a',1.8)+C(87,107,3.5,'#ff9ec4',1.5);
+  if(A.has('envelope'))r+=P('M27 101 H45 V113 H27 Z','#fff',2)+L('M27 101 L36 107 L45 101',1.5)+`<text x="36" y="112" font-size="5.5" text-anchor="middle" fill="#e5484d" font-family="sans-serif">축</text>`;
+  return r}
+function avatar(c){
+  const s=c.skin,h=c.hc,o=c.oc,dk=shade(o,-.2),A=new Set(c.acc),of=c.outfit;
+  const long=of==='mermaid'||of==='ball'||of==='hanbok';
+  let g='';
+  if(A.has('veil'))g+=P('M45 24 Q26 90 20 170 L100 170 Q94 90 75 24 Z','rgba(255,255,255,.62)',1.6);
+  if(A.has('balloon'))g+=L('M37 106 L22 40',1.3)+P('M22 42 C10 32 13 20 22 26 C31 20 34 32 22 42 Z','#ff4f8b',2);
+  if(c.hair==='long')g+=P('M41 36 Q35 64 31 98 Q40 93 45 101 Q52 95 60 101 Q68 95 75 101 Q80 93 89 98 Q85 64 79 36 Z',h);
+  if(c.hair==='pony')g+=P('M74 24 Q98 36 90 82 Q85 72 79 68 Q84 46 70 30 Z',h);
+  if(c.hair==='bun')g+=C(60,15,9,h,2.5);
+  const sl=(of==='suit'||of==='tux'||of==='pajama')?o:of==='hanbok'?'#fff4dc':s;
+  g+=limb('M47 70 Q40 88 37 105',sl)+limb('M73 70 Q80 88 83 105',sl);
+  const fy=long?171:165;
+  if(!long)g+=limb(`M53 106 L51 ${fy-3}`,s)+limb(`M67 106 L69 ${fy-3}`,s);
+  g+=shoe(48,fy,c.shoes,s,-1)+shoe(72,fy,c.shoes,s,1);
+  g+=`<rect x="55.5" y="54" width="9" height="14" fill="${s}" stroke="${K}" stroke-width="2.5"/>`;
+  g+=outfit(of,o,dk);
+  g+=C(37,107,4.3,s)+C(83,107,4.3,s);
+  g+=`<ellipse cx="60" cy="40" rx="18.5" ry="20" fill="${s}" stroke="${K}" stroke-width="2.5"/>`;
+  g+=face(c.face)+hairFront(c.hair,h)+accFront(A);
+  return g}
+const mini=c=>`<svg viewBox="14 -4 92 182" aria-hidden="true">${avatar(c)}</svg>`;
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+let F=null,uid=null,isOwner=false,canCouple=false,local=true;
+let couple={bride:copy(DEF.bride),groom:copy(DEF.groom),by:null,at:0};
+let info={bride:'수현',groom:'신랑',when:'',where:''};
+const guests=new Map(); let book=new Map(); const online=new Map(); const names=new Map();
+let me=null;
+const draft={bride:copy(DEF.bride),groom:copy(DEF.groom),me:copy(DEF.me)}, dirty={};
+let target='me',cat='hair';
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+let wq=Promise.resolve();
+function queue(fn){wq=wq.then(fn).catch(e=>toast(e&&e.code==='quota_exceeded'?'저장 공간이 꽉 참':'저장 실패… 참여 권한이 없는 듯'));return wq}
+function need(){}
+const nameOf=(id,nick)=>(typeof nick==='string'&&nick.trim()?nick.trim().slice(0,12):'')||'하객';
+const isOn=d=>!!d&&typeof d.lastSeen==='number'&&Date.now()-d.lastSeen<150000;
+const sayOf=d=>d&&typeof d.say==='string'&&typeof d.sayAt==='number'&&Date.now()-d.sayAt<8000?d.say.slice(0,30):'';
+const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d;
+
+/* ---------- hall scene ---------- */
+const SEATS=[];[280,350,420,490].forEach(y=>{[45,95,145,255,305,355].forEach(x=>SEATS.push([x,y]))});
+const NS='http://www.w3.org/2000/svg';
+const scene=$('scene');
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+(function drawStatic(){
+  let s=`<rect class="floor" x="0" y="0" width="400" height="600"/><rect class="wall" x="0" y="0" width="400" height="178"/>`;
+  for(let i=0;i<9;i++)s+=`<path d="M${i*50} 0 v178" stroke="#ffbfd2" stroke-width="1.5"/>`;
+  s+=`<path class="aisle" d="M178 196 L222 196 L246 600 L154 600 Z"/>`;
+  [[170,260],[232,300],[176,360],[225,420],[168,470],[236,520],[190,560],[214,230]].forEach(([x,y],i)=>s+=`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.5" fill="${i%2?'#ff9ec4':'#ffc2d6'}" transform="rotate(${i*40} ${x} ${y})"/>`);
+  s+=`<ellipse cx="200" cy="196" rx="112" ry="20" fill="#fff" stroke="#1f1a1c" stroke-width="2.5"/>`;
+  s+=`<path d="M128 194 L128 112 A72 72 0 0 1 272 112 L272 194" fill="none" stroke="#1f1a1c" stroke-width="9" stroke-linecap="round"/><path d="M128 194 L128 112 A72 72 0 0 1 272 112 L272 194" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>`;
+  for(let a=0;a<=12;a++){const t=Math.PI-a*Math.PI/12,x=200+72*Math.cos(t),y=112-72*Math.sin(t);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${a%2?6:8}" fill="${['#ff9ec4','#fff','#ffd84a'][a%3]}" stroke="#1f1a1c" stroke-width="2"/>`}
+  [[128,150],[128,175],[272,150],[272,175]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="7" fill="${i%2?'#ff9ec4':'#fff'}" stroke="#1f1a1c" stroke-width="2"/>`);
+  SEATS.forEach(([x,y],i)=>s+=`<g class="chair" data-seat="${i}"><rect x="${x-16}" y="${y-44}" width="32" height="30" rx="7"/><rect x="${x-19}" y="${y-14}" width="38" height="10" rx="4"/></g>`);
+  s+=`<text x="200" y="590" text-anchor="middle" font-family="Jua" font-size="13" fill="#b07a8c">입구 ↑ 들어오세요</text>`;
+  scene.innerHTML=s;
+  const sign=el('text',{id:'sign',x:200,y:36,'text-anchor':'middle','font-family':'Jua','font-size':22,fill:'#1f1a1c'},scene);
+  sign.textContent='신랑 ♥ 수현';
+  el('g',{id:'coupleLayer'},scene);el('g',{id:'guestLayer','pointer-events':'none'},scene);
+})();
+function charG(layer,id,sc){
+  const g=el('g',{class:'gst','data-id':id},layer);
+  el('ellipse',{cx:0,cy:0,rx:16*sc/.42,ry:4.5,fill:'rgba(0,0,0,.12)'},g);
+  const b=el('g',{class:'body'},g);const inner=el('g',{transform:`scale(${sc}) translate(-60,-174)`},b);
+  const nm=el('text',{class:'nm',y:15},g);
+  const bub=el('g',{class:'bub',style:'display:none'},g);el('rect',{rx:9,height:22},bub);el('text',{},bub);
+  return{g,inner,nm,bub,key:'',sc}}
+function setBubble(o,text){
+  if(!text){o.bub.style.display='none';return}
+  const w=Math.min(190,16+[...text].length*11),y=-(174*o.sc)-30;
+  const r=o.bub.firstChild,t=o.bub.lastChild;
+  r.setAttribute('x',-w/2);r.setAttribute('y',y);r.setAttribute('width',w);t.setAttribute('y',y+15);t.textContent=text;o.bub.style.display=''}
+const cpl={};
+function renderCouple(){
+  const L=$('coupleLayer');
+  [['groom',172,196],['bride',228,196]].forEach(([k,x,y])=>{
+    if(!cpl[k]){cpl[k]=charG(L,k,.5);cpl[k].g.classList.add('cp');cpl[k].g.setAttribute('data-couple',k);cpl[k].g.style.transform=`translate(${x}px,${y}px)`}
+    const key=JSON.stringify(couple[k]);if(cpl[k].key!==key){cpl[k].inner.innerHTML=avatar(couple[k]);cpl[k].key=key;cpl[k].inner.parentNode.classList.remove('wob');void cpl[k].inner.getBBox;requestAnimationFrame(()=>cpl[k].inner.parentNode.classList.add('wob'))}
+    {const r=k==='bride'?'신부':'신랑',n=info[k]||'';cpl[k].nm.textContent=n&&n!==r?r+' '+n:r}
+  });
+  $('sign').textContent=`${info.groom||'신랑'} ♥ ${info.bride||'수현'}`;
+}
+const gl={};
+function posOf(d){const s=Number.isInteger(d.seat)&&d.seat>=0&&d.seat<SEATS.length?SEATS[d.seat]:null;return s?[s[0],s[1]-2]:[num(d.x,16,384,200),num(d.y,220,590,560)]}
+function syncHall(){
+  const L=$('guestLayer'),seen=new Set();
+  need([...guests.keys()]);
+  for(const [id,d] of guests){
+    seen.add(id);
+    if(!gl[id])gl[id]=charG(L,id,.42);
+    const o=gl[id],cfg=clean(d.cfg,DEF.me),key=JSON.stringify(cfg);
+    if(o.key!==key){o.inner.innerHTML=avatar(cfg);o.key=key}
+    const [x,y]=posOf(d);o.g.style.transform=`translate(${x}px,${y}px)`;
+    o.nm.textContent=nameOf(id,d.nick)+(id===uid?' (나)':'');
+    o.g.classList.toggle('mine',id===uid);o.g.classList.toggle('live',isOn(d));
+    setBubble(o,sayOf(d));
+  }
+  for(const id in gl)if(!seen.has(id)){gl[id].g.remove();delete gl[id]}
+  $('gate').style.display=me?'none':'';
+  $('standBtn').hidden=!(me&&Number.isInteger(me.seat));
+  renderWho();
+}
+function renderWho(){
+  const ul=$('who');ul.textContent='';
+  const ids=[...guests.keys()].sort((a,b)=>(isOn(guests.get(b))-isOn(guests.get(a)))||((guests.get(b).at||0)-(guests.get(a).at||0)));
+  $('cnt').textContent=`${guests.size}명 · 지금 ${[...guests.values()].filter(isOn).length}명 접속`;
+  if(!ids.length){const li=document.createElement('li');li.textContent='아직 아무도 안 옴. 신부 서운함.';li.style.color='var(--muted)';ul.appendChild(li);return}
+  for(const id of ids){const d=guests.get(id),li=document.createElement('li');
+    li.innerHTML=`<span class="dot${isOn(d)?' live':''}"></span>`+mini(clean(d.cfg,DEF.me));
+    const n=document.createElement('span');n.textContent=nameOf(id,d.nick)+(id===uid?' (나)':'');
+    const s=document.createElement('small');s.textContent=Number.isInteger(d.seat)?'착석함':'돌아다니는 중';
+    li.append(n,s);ul.appendChild(li)}
+}
+function svgPt(e){const m=scene.getScreenCTM();if(!m)return{x:0,y:0};return new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse())}
+scene.addEventListener('click',e=>{
+  const cp=e.target.closest('[data-couple]');if(cp){if(canCouple)openEditor(cp.dataset.couple);else toast('신랑신부 옷은 지정된 사람만 바꿀 수 있음. 넌 니 옷이나 신경 써');return}
+  if(!me){toast('먼저 하객 캐릭터부터 만드셈');openEditor('me');return}
+  const seat=e.target.closest('[data-seat]');
+  if(seat){const i=+seat.dataset.seat;
+    if(me.seat===i)return;
+    if([...guests].some(([id,g])=>id!==uid&&g.seat===i)){toast('거긴 이미 누가 앉음. 눈치 챙겨');return}
+    saveMe({seat:i});toast(['착석 완료. 박수 준비','좋은 자리 잡았네. 부럽다','거기 신부 잘 보임 ㅇㅈ'][i%3]);return}
+  const p=svgPt(e);
+  if(p.y<214){toast('거긴 신랑신부 자리임. 선 넘지 마셈');return}
+  saveMe({seat:null,x:Math.round(Math.max(16,Math.min(384,p.x))),y:Math.round(Math.max(220,Math.min(590,p.y)))});
+});
+function saveMe(patch){
+  me={...me,...patch,at:Date.now()};guests.set(uid,me);syncHall();
+  if(F&&uid){const body={cfg:me.cfg,nick:me.nick||'',seat:Number.isInteger(me.seat)?me.seat:null,x:me.x,y:me.y,at:me.at,lastSeen:Date.now(),say:typeof me.say==='string'?me.say:'',sayAt:typeof me.sayAt==='number'?me.sayAt:0};queue(()=>F.set('guests/'+uid,body))}
+}
+$('standBtn').onclick=()=>{if(!me)return;const s=SEATS[me.seat]||[200,520];saveMe({seat:null,x:s[0],y:s[1]+28})};
+$('gateBtn').onclick=$('myEdit').onclick=()=>openEditor('me');
+function say(){const t=$('say').value.trim().slice(0,30);if(!t)return;if(!me){toast('입장해야 말할 수 있음');return}
+  $('say').value='';saveMe({say:t,sayAt:Date.now()})}
+$('sayBtn').onclick=say;$('say').addEventListener('keydown',e=>{if(e.key==='Enter')say()});
+function hearts(n){const box=$('hearts');for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.textContent='♥';s.style.left=(8+Math.random()*84)+'%';s.style.animationDelay=(i*0.12)+'s';s.style.fontSize=(18+Math.random()*16)+'px';box.appendChild(s);setTimeout(()=>s.remove(),2800)}}
+$('cheerBtn').onclick=()=>{hearts(8);if(F)F.set('cheer/main',{at:Date.now(),by:uid||''}).catch(()=>{})};
+
+/* ---------- editor ---------- */
+const CATS=[['skin','피부색'],['hair','헤어'],['face','표정'],['outfit','옷'],['shoes','신발'],['acc','소품']];
+function openEditor(w){target=w;location.hash='dress';renderEditor()}
+function cur(){return draft[target]}
+function sw(k,list,val){return`<div class="sw">${list.map(c=>`<button data-k="${k}" data-v="${c}" class="${c===val?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`}
+function tiles(k,list,vb,isOn){const c=cur();return`<div class="tiles">${list.map(([v,n])=>{const t=k==='acc'?{...c,acc:[v]}:{...c,[k]:v};return`<button class="tile ${isOn(v)?'on':''}" data-k="${k}" data-v="${v}"><svg viewBox="${vb}">${avatar(t)}</svg>${n}</button>`}).join('')}</div>`}
+function renderEditor(){
+  if(!canCouple&&target!=='me')target='me';
+  document.querySelectorAll('[data-who=bride],[data-who=groom]').forEach(b=>b.hidden=!canCouple);
+  $('edNote').hidden=canCouple;
+  document.querySelectorAll('[data-who]').forEach(b=>b.classList.toggle('on',b.dataset.who===target));
+  const c=cur();
+  $('pv').innerHTML=avatar(c);
+  $('pvCap').textContent=target==='me'?(me?nameOf(uid,$('nick').value):'나 (아직 입장 전)'):(target==='bride'?'신부 ':'신랑 ')+(info[target]||'');
+  $('cats').innerHTML=CATS.map(([k,n])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${n}</button>`).join('');
+  let b='';
+  if(cat==='skin')b=`<div class="lbl">피부색</div>`+sw('skin',SKINS,c.skin);
+  if(cat==='hair')b=`<div class="lbl">헤어 색상</div>`+sw('hc',HCS,c.hc)+`<div class="lbl">스타일 선택</div>`+tiles('hair',HAIRS,'28 -4 64 70',v=>v===c.hair);
+  if(cat==='face')b=`<div class="lbl">표정</div>`+tiles('face',FACES,'34 18 52 44',v=>v===c.face);
+  if(cat==='outfit')b=`<div class="lbl">옷 색상</div>`+sw('oc',OCS,c.oc)+`<div class="lbl">옷 종류</div>`+tiles('outfit',OUTFITS,'14 50 92 128',v=>v===c.outfit);
+  if(cat==='shoes')b=`<div class="lbl">신발</div>`+tiles('shoes',SHOES,'34 150 52 26',v=>v===c.shoes);
+  if(cat==='acc')b=`<div class="lbl">소품 (여러 개 가능)</div>`+tiles('acc',ACCS,'8 -6 104 184',v=>c.acc.includes(v));
+  $('optBody').innerHTML=b;
+  $('nickRow').hidden=target!=='me';
+  $('saveBtn').textContent=target==='me'?(me?'내 캐릭터 저장':'입장하기'):'모두에게 저장 (덮어쓰기)';
+  renderLast();
+}
+function renderLast(){const e=$('lastBy');if(target==='me'){e.textContent='';return}
+  e.textContent=couple.by?`마지막으로 옷 바꾼 사람: ${nameOf(couple.by,guests.get(couple.by)?.nick)} (책임지셈)`:'';if(couple.by)need([couple.by])}
+document.querySelector('.who-tabs').onclick=e=>{const b=e.target.closest('[data-who]');if(b){target=b.dataset.who;renderEditor()}};
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderEditor()}};
+$('optBody').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const c=cur(),k=b.dataset.k,v=b.dataset.v;
+  if(k==='acc'){const i=c.acc.indexOf(v);i<0?c.acc.push(v):c.acc.splice(i,1)}else c[k]=v;
+  dirty[target]=true;renderEditor()};
+$('nick').addEventListener('input',()=>{$('pvCap').textContent=nameOf(uid,$('nick').value)});
+$('randBtn').onclick=()=>{const r=l=>l[Math.floor(Math.random()*l.length)];
+  draft[target]={skin:r(SKINS),hair:r(keys(HAIRS)),hc:r(HCS),face:r(keys(FACES)),outfit:r(keys(OUTFITS)),oc:r(OCS),shoes:r(keys(SHOES)),acc:keys(ACCS).filter(()=>Math.random()<.22)};
+  dirty[target]=true;renderEditor();toast(target==='me'?'운명이다 받아들여':'신부한테 혼나도 모름')};
+$('resetBtn').onclick=()=>{draft[target]=copy(target==='me'?(me?clean(me.cfg,DEF.me):DEF.me):couple[target]);dirty[target]=false;renderEditor()};
+$('saveBtn').onclick=()=>{
+  const c=copy(cur());
+  if(target==='me'){
+    const first=!me;me=me||{seat:null,x:200,y:560};
+    const nk=$('nick').value.trim().slice(0,12);if(!nk){if(first)me=null;toast('닉네임 먼저 쓰셈. 익명 하객 금지');$('nick').focus();return}
+    saveMe({cfg:c,nick:nk});dirty.me=false;
+    if(first){toast('입장 완료! 빈 의자 눌러서 앉으셈');location.hash='hall'}else toast('저장함. 오늘 좀 치는데?');
+    return}
+  if(!canCouple){toast('신랑신부는 지정된 사람만 저장 가능');return}
+  couple[target]=c;couple.by=uid;couple.at=Date.now();dirty[target]=false;renderCouple();renderEditor();
+  toast(target==='bride'?'신부 옷 바꿈. 책임은 니가 져':'신랑 옷 바꿈. 신랑은 모름');
+  if(F)queue(()=>F.set('couple/main',{bride:couple.bride,groom:couple.groom,by:uid,at:Date.now()}));
+};
+
+/* ---------- guestbook ---------- */
+function renderBook(){
+  const box=$('notes');box.textContent='';
+  const list=[...book].filter(([,d])=>typeof d.msg==='string'&&d.msg.trim()).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  need(list.map(x=>x[0]));
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent='아직 아무도 축하 안 함. 신부 지금 서운해하는 중.';box.appendChild(e);return}
+  for(const [id,d] of list){
+    const n=document.createElement('div');n.className='note';
+    const g=guests.get(id);n.innerHTML=mini(clean(g&&g.cfg,DEF.me));
+    const body=document.createElement('div');body.style.flex='1';
+    const b=document.createElement('b');b.textContent=nameOf(id,g&&g.nick);
+    const t=document.createElement('small');t.textContent=' · '+(d.at?new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'');
+    const p=document.createElement('p');p.textContent=d.msg.slice(0,300);
+    body.append(b,t,p);n.appendChild(body);
+    if(id===uid||isOwner){const x=document.createElement('button');x.className='x';x.textContent='지우기';x.onclick=()=>delNote(id);n.appendChild(x)}
+    box.appendChild(n)}
+}
+function delNote(id){book.delete(id);renderBook();if(F)queue(()=>F.del('guestbook/'+id));toast('지움. 없던 일로')}
+$('postBtn').onclick=()=>{const m=$('msg').value.trim().slice(0,300);if(!m){toast('빈 종이는 축의금 없는 봉투랑 같음');return}
+  const d={msg:m,at:Date.now()};book.set(uid||'me',d);renderBook();toast('방명록 남김. 신부 감동받는 중');
+  if(F&&uid)queue(()=>F.set('guestbook/'+uid,d))};
+
+/* ---------- info (owner) ---------- */
+function renderInfo(){$('tBride').textContent=info.bride||'수현';$('tGroom').textContent=info.groom||'신랑';
+  $('cWhen').textContent=info.when||'날짜는 곧 공개';$('cWhere').textContent=info.where||'장소도 곧 공개';renderCouple()}
+$('ownerBtn').onclick=()=>{const f=$('ownerForm');f.classList.toggle('on');$('fBride').value=info.bride;$('fGroom').value=info.groom;$('fWhen').value=info.when;$('fWhere').value=info.where};
+$('ownerForm').addEventListener('submit',e=>{e.preventDefault();info={bride:$('fBride').value.trim().slice(0,12)||'수현',groom:$('fGroom').value.trim().slice(0,12)||'신랑',when:$('fWhen').value.trim().slice(0,30),where:$('fWhere').value.trim().slice(0,30)};
+  renderInfo();$('ownerForm').classList.remove('on');if(F)queue(()=>F.set('info/main',info));toast('정보 저장함')});
+
+/* ---------- routing ---------- */
+function route(){const h=(location.hash||'#hall').slice(1),t=['hall','dress','book'].includes(h)?h:'hall';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('.tab').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(t==='dress')renderEditor()}
+window.addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+renderInfo();renderBook();syncHall();route();
+$('mode').textContent='연결 중…';
+function unlock(){$('ownerBtn').hidden=!isOwner;if(canCouple&&!location.hash.includes('dress'))target='bride';renderEditor();renderBook()}
+$('adminBtn').onclick=()=>{const f=$('adminForm');f.style.display=f.style.display==='none'?'flex':'none'};
+$('adminForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('adminCode').value.trim();if(!code)return;
+  if(!F){toast('Firebase 연결 전이라 혼자 보기 모드에선 이미 다 됨');return}
+  try{await F.set('admins/'+uid,{code});isOwner=canCouple=true;unlock();$('adminForm').style.display='none';$('adminCode').value='';toast('관리자 인증 완료. 권력 맛보셈')}
+  catch{toast('코드 틀림. 수상한 사람이네')}});
+setInterval(()=>{syncHall()},3000);
+if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.startsWith('여기')){
+  $('mode').textContent='Firebase 설정 전이라 혼자 보기 모드예요. (저장은 이 화면에서만)';uid='me';isOwner=canCouple=true;unlock();
+}else{
+  try{
+    const app=initializeApp(FIREBASE_CONFIG),store=getFirestore(app);
+    const cred=await signInAnonymously(getAuth(app));uid=cred.user.uid;
+    F={set:(p,d)=>setDoc(doc(store,p),d),merge:(p,d)=>setDoc(doc(store,p),d,{merge:true}),del:p=>deleteDoc(doc(store,p))};
+    try{isOwner=canCouple=(await getDoc(doc(store,'admins/'+uid))).exists()}catch{}
+    unlock();
+    $('mode').textContent='친구들 실시간으로 보임. 이 폰(브라우저)으로 다시 오면 내 캐릭터 그대로 있음.';
+    const slow=setTimeout(()=>{$('mode').textContent='연결이 느림… 잠시만'},10000);
+    const err=()=>{$('mode').textContent='연결 실패: Firebase 설정이나 규칙을 확인해 주세요.'};
+    onSnapshot(doc(store,'couple/main'),s=>{clearTimeout(slow);if(s.exists()){const d=s.data();couple={bride:clean(d.bride,DEF.bride),groom:clean(d.groom,DEF.groom),by:typeof d.by==='string'?d.by:null,at:d.at||0}}
+      for(const k of['bride','groom'])if(!dirty[k])draft[k]=copy(couple[k]);renderCouple();if(location.hash==='#dress')renderEditor()},err);
+    onSnapshot(doc(store,'info/main'),s=>{if(s.exists()){const d=s.data(),t=v=>typeof v==='string'?v.slice(0,30):'';info={bride:t(d.bride)||'수현',groom:t(d.groom)||'신랑',when:t(d.when),where:t(d.where)};renderInfo()}},err);
+    onSnapshot(collection(store,'guests'),qs=>{clearTimeout(slow);guests.clear();qs.forEach(d=>guests.set(d.id,d.data()));
+      me=guests.get(uid)?{...guests.get(uid)}:null;
+      if(me&&!dirty.me){draft.me=clean(me.cfg,DEF.me);if(document.activeElement!==$('nick'))$('nick').value=typeof me.nick==='string'?me.nick:''}
+      syncHall();renderBook()},err);
+    onSnapshot(collection(store,'guestbook'),qs=>{book=new Map();qs.forEach(d=>book.set(d.id,d.data()));const mine=book.get(uid);if(mine&&!$('msg').value)$('msg').value=String(mine.msg||'');renderBook()},err);
+    let firstCheer=true,lastCheer=0;
+    onSnapshot(doc(store,'cheer/main'),s=>{const d=s.exists()?s.data():{};const at=typeof d.at==='number'?d.at:0;if(!firstCheer&&at>lastCheer&&d.by!==uid)hearts(8);firstCheer=false;lastCheer=at},()=>{});
+    setInterval(()=>{if(me&&!document.hidden)F.merge('guests/'+uid,{lastSeen:Date.now(),nick:me.nick||''}).catch(()=>{})},60000);
+    if(me)F.merge('guests/'+uid,{lastSeen:Date.now(),nick:me.nick||''}).catch(()=>{});
+  }catch(e){$('mode').textContent='연결 실패: Firebase 설정(설정값·익명 로그인 사용)을 확인해 주세요.'}
+}
+}
+</script>
+</body>
+</html>
